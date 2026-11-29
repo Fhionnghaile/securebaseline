@@ -1,5 +1,7 @@
 # SecureBaseline — tested Terraform module library
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Fhionnghaile/securebaseline/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Fhionnghaile/securebaseline)
+
 <!-- at-a-glance -->
 > **A library of secure-by-default Terraform modules, so a new environment starts safe.**  
 > **Result:** terraform fmt / validate / tflint / trivy / checkov all pass in CI, with every scanner exception written down and justified; Terratest apply-and-destroy tests for the logging and network examples.  
