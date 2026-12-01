@@ -4,7 +4,7 @@
 
 <!-- at-a-glance -->
 > **A library of secure-by-default Terraform modules, so a new environment starts safe.**  
-> **Result:** terraform fmt / validate / tflint / trivy / checkov all pass in CI, with every scanner exception written down and justified; Terratest apply-and-destroy tests for the logging and network examples.  
+> **Result:** terraform fmt / validate / tflint / trivy / checkov all pass in CI, with every scanner exception written down and justified; Terratest apply-and-destroy tests for the logging and network examples, both passing on real AWS (30 Nov 2026).  
 > **Reproduce:** `terraform fmt -check -recursive && tflint --recursive && trivy config . && checkov -d .`  
 > ![CI](https://github.com/fhionnghaile/securebaseline/actions/workflows/ci.yml/badge.svg) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Fhionnghaile/securebaseline/badge)](https://scorecard.dev/viewer/?uri=github.com/Fhionnghaile/securebaseline)
 >
@@ -51,6 +51,24 @@ outputs the Terratest files read. All are fixed in the modules above.
 Next, deeper assertions (planned, not yet written): the default SG has zero rules, the trail is
 multi-region with log-file validation, `iam-baseline` exposes no `"*":"*"` policy, and a deliberately
 public bucket is reported **NON_COMPLIANT** by `guardrails`.
+
+## Real-AWS test run (30 Nov 2026)
+Run from AWS CloudShell in a dedicated sandbox account (an AWS Organization member account with guardrail SCPs, a budget alarm and no long-lived credentials), region us-east-2. Every resource was destroyed afterwards and a leftovers check came back empty.
+
+| Terratest | Result |
+|---|---|
+| `TestNetwork` | **PASS** in 49.1 s: 12 resources applied, outputs asserted, 12 destroyed |
+| `TestLogging` | **PASS** in 82.4 s: 11 resources (multi-region CloudTrail trail, KMS key, versioned and encrypted log bucket, CloudWatch log group, delivery role) applied, asserted and destroyed |
+
+Changes made in the test copy only, not in the modules:
+- Examples pinned to `us-east-1` were pointed at `us-east-2`, the only region the sandbox's organization policy allows for regional services.
+- For `TestLogging`, the log bucket's `force_destroy` was set to `true`. CloudTrail writes into the bucket within
+  minutes, and the module deliberately keeps `force_destroy = false` so that real audit logs can't be deleted with
+  a `terraform destroy`.
+- The sandbox's guardrail policy blocks stopping or deleting CloudTrail trails. It now exempts only the test trail
+  (`example-trail`, us-east-2), so the test can clean up after itself.
+
+The KMS key enters AWS's 30-day deletion wait after destroy, as designed.
 
 ## License
 MIT. Publishable to the Terraform Registry under semver tags.

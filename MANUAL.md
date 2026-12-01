@@ -27,6 +27,8 @@ cd test && go test -timeout 30m
 ## 5. What you will see
 All static gates pass. Terratest applies the logging and network examples, checks their outputs and destroys them; deeper behaviour assertions (default SG zero rules, NON_COMPLIANT public bucket) are planned.
 
+On real AWS (30 Nov 2026, sandbox account, us-east-2): TestNetwork PASS (49.1 s, 12 resources) and TestLogging PASS (82.4 s, 11 resources), each applied, asserted and destroyed. Details: README, "Real-AWS test run".
+
 ## 6. 30-second talking point
 > Safety you have to remember to opt into gets forgotten. These modules make it the default and are tested like code, with four scanners plus behaviour tests against a real apply.
 
