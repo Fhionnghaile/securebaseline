@@ -14,7 +14,7 @@ jobs:
       - name: validate examples
         run: |
           for d in examples/*/; do terraform -chdir="$d" init -backend=false && terraform -chdir="$d" validate; done
-      - uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
       - run: tflint --recursive
       - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0, safe release after the March 2026 tag compromise (CVE-2026-33634)
         with: { scan-type: config, scan-ref: ., severity: HIGH,CRITICAL, exit-code: "1" }
